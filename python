@@ -1,0 +1,139 @@
+# Importa a função randrange, usada para gerar números aleatórios
+# O computador vai usá-la para escolher uma jogada aleatória
+from random import randrange
+
+
+
+# FUNÇÃO: MOSTRAR TABULEIRO
+
+def mostrar_tabuleiro(tabuleiro):
+    # Desenha o tabuleiro com linhas e colunas
+    print("+-------" * 3, "+", sep="")  # linha superior
+    for linha in range(3):  # percorre as 3 linhas
+        print("|       " * 3, "|", sep="")  # linha vazia
+        for coluna in range(3):  # percorre as 3 colunas
+            # mostra o conteúdo da célula (número, X ou O)
+            print("|   " + str(tabuleiro[linha][coluna]) + "   ", end="")
+        print("|")  # fecha a linha
+        print("|       " * 3, "|", sep="")  # linha inferior
+        print("+-------" * 3, "+", sep="")  # separador
+
+
+
+# FUNÇÃO: JOGADA DO JOGADOR
+
+def jogada_jogador(tabuleiro):
+    while True:  # repete até o jogador fazer uma jogada válida
+        move = input("Digite sua jogada (1-9): ")  # pede o número
+        # verifica se o que foi digitado é um número de 1 a 9
+        if move not in "123456789":
+            print("❌ Entrada inválida! Digite um número de 1 a 9.")
+            continue  # volta para pedir de novo
+
+        # converte o número em posição no tabuleiro (0–8)
+        move = int(move) - 1
+        linha = move // 3  # divide por 3 para achar a linha
+        coluna = move % 3  # resto da divisão → coluna
+
+        # verifica se o campo já está ocupado
+        if tabuleiro[linha][coluna] in ['X', 'O']:
+            print("⚠️ Campo ocupado! Tente outro.")
+        else:
+            # marca o “O” do jogador na posição escolhida
+            tabuleiro[linha][coluna] = 'O'
+            break  # sai do loop (jogada feita)
+
+
+
+# FUNÇÃO: CAMPOS LIVRES
+
+def campos_livres(tabuleiro):
+    livres = []  # lista para armazenar casas livres
+    for linha in range(3):
+        for coluna in range(3):
+            # se não tiver X nem O, é uma casa livre
+            if tabuleiro[linha][coluna] not in ['X', 'O']:
+                livres.append((linha, coluna))  # adiciona à lista
+    return livres  # retorna todas as posições disponíveis
+
+
+
+# FUNÇÃO: VERIFICAR VITÓRIA
+
+def venceu(tabuleiro, simbolo):
+    # verifica todas as linhas e colunas
+    for i in range(3):
+        # all() verifica se todos os 3 são iguais ao símbolo
+        if all(tabuleiro[i][j] == simbolo for j in range(3)) or \
+           all(tabuleiro[j][i] == simbolo for j in range(3)):
+            return True  # vitória encontrada
+
+    # verifica as duas diagonais
+    if tabuleiro[0][0] == simbolo and tabuleiro[1][1] == simbolo and tabuleiro[2][2] == simbolo:
+        return True
+    if tabuleiro[0][2] == simbolo and tabuleiro[1][1] == simbolo and tabuleiro[2][0] == simbolo:
+        return True
+
+    return False  # se nada deu certo, ninguém venceu ainda
+
+
+
+# FUNÇÃO: JOGADA DO COMPUTADOR
+
+def jogada_computador(tabuleiro):
+    livres = campos_livres(tabuleiro)  # pega os espaços livres
+    if livres:  # se ainda há espaço livre
+        # sorteia um número aleatório entre 0 e o total de casas livres
+        linha, coluna = livres[randrange(len(livres))]
+        # coloca o “X” do computador
+        tabuleiro[linha][coluna] = 'X'
+
+
+
+# INÍCIO DO JOGO
+
+
+# Cria o tabuleiro inicial:
+# Cada posição começa com o número correspondente (1–9)
+tabuleiro = [[3 * j + i + 1 for i in range(3)] for j in range(3)]
+
+# O computador começa jogando no meio (posição central)
+tabuleiro[1][1] = 'X'
+
+# Define que o jogador começa a jogar depois do computador
+turno_jogador = True
+
+
+
+# LOOP PRINCIPAL DO JOGO
+while True:
+    # mostra o tabuleiro atualizado a cada rodada
+    mostrar_tabuleiro(tabuleiro)
+    
+    #  vez do jogador
+    if turno_jogador:
+        jogada_jogador(tabuleiro)  # jogador escolhe onde jogar
+        if venceu(tabuleiro, 'O'):  # verifica se o jogador ganhou
+            mostrar_tabuleiro(tabuleiro)
+            print("🎉 Você venceu! Parabéns!")
+            break  # sai do loop principal
+    
+    # vez do computador
+    else:
+        jogada_computador(tabuleiro)  # computador faz jogada aleatória
+        if venceu(tabuleiro, 'X'):  # verifica se o computador ganhou
+            mostrar_tabuleiro(tabuleiro)
+            print("💻 O computador venceu!")
+            break  # fim do jogo
+
+    #verifica se o tabuleiro está cheio 
+    if not campos_livres(tabuleiro):
+        mostrar_tabuleiro(tabuleiro)
+        print("😐 Empate!")
+        break  # ninguém venceu
+
+    # troca de turno (jogador ↔ computador)
+    turno_jogador = not turno_jogador
+
+# FIM DO JOGO
+print("👋 Fim de jogo! Obrigado por jogar.")
